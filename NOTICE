@@ -1,0 +1,28 @@
+Astrocompass
+============
+
+A CC: Tweaked companion library for the Create Aeronautics / Sable physics
+engine: ship-aware coordinates, entity scanning and Sable SubLevel physics
+data for computers, turtles and pocket computers.
+
+Provenance
+----------
+
+Astrocompass is a derivative work of **Metaphysics** by KallenKas024
+(an unmaintained Valkyrien Skies 2 era CC: Tweaked peripheral mod),
+which is licensed under the GNU Affero General Public License v3.0.
+
+In accordance with AGPL-3.0, Astrocompass remains licensed under
+AGPL-3.0 (see LICENSE), and this notice documents the relationship and
+the principal modifications:
+
+- Entity scanning logic and pocket-computer API concept adapted from
+  the original Metaphysics source.
+- The Valkyrien Skies 2 integration was removed entirely.
+- New physics integration written from scratch against the Sable engine
+  (dev.ryanhcode.sable): logical pose, linear/angular velocity, mass
+  data, plot<->world transforms (see SableCompat.java).
+- Lua API renamed and de-aliased (peripheral name "astrocompass",
+  sableShip* ship APIs, getMonsters, astrocompassPocket).
+- Ported to Minecraft 1.21.1 + NeoForge; original targeted older
+  Minecraft/Forge versions.

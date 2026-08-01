@@ -1,0 +1,118 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.142'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+neoForge {
+    // NeoForge version, resolved from gradle.properties
+    version = project.neo_version
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        client {}
+        server {
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            programArgument '--nogui'
+        }
+    }
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven {
+        name = 'SquidDev (CC: Tweaked)'
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup('cc.tweaked') }
+    }
+    maven {
+        name = 'Sponge (Mixin)'
+        url = 'https://repo.spongepowered.org/repository/maven-public'
+    }
+    maven {
+        name = 'Sable (reserved)'
+        url = 'https://maven.ryanhcode.dev/releases'
+        content {
+            includeGroup('dev.ryanhcode.sable')
+            includeGroup('dev.ryanhcode.sable-companion')
+        }
+    }
+}
+
+def cct = project.property('cctVersion')
+def mcVer = project.property('minecraft_version')
+
+dependencies {
+    // CC: Tweaked 1.21.1 — the "-forge" artifacts are the NeoForge builds.
+    compileOnly("cc.tweaked:cc-tweaked-${mcVer}-common-api:${cct}")
+    compileOnly("cc.tweaked:cc-tweaked-${mcVer}-core-api:${cct}")
+    compileOnly("cc.tweaked:cc-tweaked-${mcVer}-forge-api:${cct}")
+    // Full mod jar provides the dan200.computercraft.shared.* internals the mixins target.
+    compileOnly("cc.tweaked:cc-tweaked-${mcVer}-forge:${cct}")
+    // Full mod jar at dev-runtime so APIs get injected in the dev client/server.
+    additionalRuntimeClasspath("cc.tweaked:cc-tweaked-${mcVer}-forge:${cct}")
+
+    // Sable (Create Aeronautics physics) — optional, compile-time only.
+    // Transitive resolution disabled: its pom points at unreachable mirrors;
+    // we only need the API classes themselves.
+    compileOnly("dev.ryanhcode.sable:sable-neoforge-${mcVer}:2.0.3") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-${mcVer}:1.4.0") { transitive = false }
+
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
+    implementation("io.github.llamalad7:mixinextras-neoforge:0.4.1")
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            neo_version: neo_version, neo_version_range: neo_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}

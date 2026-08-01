@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.astrocompass.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "astrocompass.refmap.json",
+  "mixins": [
+    "ItemPocketComputerMixin",
+    "ServerComputerAccessor"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
